@@ -86,7 +86,7 @@
 <body>
 
 <header>
-  <h1>Round 2 <span class="muted-h">· Find the hidden rule</span></h1>
+  <h1 id="pageTitle">Round 2 <span class="muted-h">· Find the hidden rule</span></h1>
   <div class="session">
     Session <code id="runCode"></code>
     <button class="btn" id="newCode" title="Start a fresh session (e.g. a second section today)">New code</button>
@@ -105,7 +105,7 @@
 <section id="join">
   <div class="card qr" id="qr" aria-label="QR code to join round 2"></div>
   <div class="join-text">
-    <h2>Round 2:<br>scan to play</h2>
+    <h2 id="joinTitle">Round 2:<br>scan to play</h2>
     <p>Place a + and an = and the computer says ✓ or ✗. Find your secret rule in 10 tries.</p>
     <div class="url" id="joinUrl"></div>
     <div class="tiles">
@@ -153,6 +153,14 @@
   const R = window.GVD_ROUND2;
   const cfg = window.GVD_CONFIG || {};
   const params = new URLSearchParams(location.search);
+  /* ?solo: the game on its own (e.g. a talk with no round 1), so no "Round 2" labels */
+  const SOLO = params.has('solo');
+  if (SOLO) {
+    document.title = 'Find the hidden rule';
+    document.getElementById('pageTitle').textContent = 'Find the hidden rule';
+    document.getElementById('joinTitle').innerHTML = 'Scan to play';
+    document.getElementById('qr').setAttribute('aria-label', 'QR code to join the game');
+  }
   const DEMO = params.has('demo') || !cfg.scriptUrl || cfg.scriptUrl.indexOf('PASTE_') === 0;
   const POLL_MS = Math.max(2, Number(cfg.pollSeconds) || 4) * 1000;
   const RULE_ORDER = R.ruleOrder;
@@ -181,6 +189,7 @@
     const u = new URL('place.html', location.href);
     u.search = ''; u.searchParams.set('run', run);
     if (DEMO) u.searchParams.set('demo', '1');
+    if (SOLO) u.searchParams.set('solo', '1');
     return u.toString();
   }
   function renderJoin() {

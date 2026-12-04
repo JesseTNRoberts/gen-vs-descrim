@@ -48,7 +48,7 @@
 
   <div id="game" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="card center">
-      <p class="kicker">Round 2</p>
+      <p class="kicker" id="kicker">Round 2</p>
       <h1 id="title"></h1>
       <p class="job" id="help"></p>
     </div>
@@ -91,12 +91,15 @@
   const params = new URLSearchParams(location.search);
   const run = (params.get('run') || '').trim();
   const DEMO = params.has('demo');
+  /* ?solo: the game on its own, so no "Round 2" labels */
+  const SOLO = params.has('solo');
+  if (SOLO) { document.title = 'Find the hidden rule'; document.getElementById('kicker').textContent = 'Phone game'; }
   const $ = (id) => document.getElementById(id);
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const show = (id) => ['problem', 'loading', 'game'].forEach((x) => { $(x).hidden = x !== id; });
   const problem = (t) => { $('problemText').textContent = t; show('problem'); };
 
-  if (!run) return problem('This page needs a session code. Scan the round 2 QR code on the screen.');
+  if (!run) return problem('This page needs a session code. Scan the ' + (SOLO ? '' : 'round 2 ') + 'QR code on the screen.');
   const connected = cfg.scriptUrl && cfg.scriptUrl.indexOf('PASTE_') !== 0;
   if (!connected && !DEMO) return problem('This app isn’t connected yet (config.js has no Apps Script URL).');
 
